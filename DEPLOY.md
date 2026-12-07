@@ -1,6 +1,58 @@
 # Panduan Hosting & Deployment — BSW GENERATOR
 
-Panduan ini berisi langkah-langkah untuk men-deploy aplikasi **BSW GENERATOR** ke server produksi (VPS Linux, aaPanel, Nginx/Apache, maupun Shared Hosting / cPanel).
+Panduan ini berisi langkah-langkah untuk men-deploy aplikasi **BSW GENERATOR** secara **gratis di Render.com** (via Docker dari GitHub) maupun ke **VPS / Shared Hosting**.
+
+---
+
+## Opsi A: Hosting Gratis di Render.com (Direkomendasikan untuk Demo/Gratis)
+
+Repository ini sudah dilengkapi `Dockerfile`, `.dockerignore`, dan `docker/start.sh` sehingga siap langsung dijalankan di Render.
+
+### Langkah 1 — Buat Database Gratis di Render
+1. Login ke [https://dashboard.render.com](https://dashboard.render.com) (bisa masuk pakai akun GitHub).
+2. Klik **New +** → **PostgreSQL**.
+3. Isi Name (misal `bsw-generator-db`), pilih Region terdekat (**Singapore**), lalu pilih Plan **Free** → klik **Create Database**.
+4. Setelah aktif, salin **Internal Database URL** (format `postgresql://...`) untuk dipakai di Langkah 3.
+
+### Langkah 2 — Buat Web Service dari GitHub
+1. Klik **New +** → **Web Service**.
+2. Hubungkan repository GitHub **`Farhanrolastgaming/BSW-GENERATOR`** (branch `main`).
+3. Pada bagian konfigurasi:
+   - **Language / Runtime**: pilih **Docker** (otomatis membaca `Dockerfile`).
+   - **Region**: samakan dengan database (**Singapore**).
+   - **Instance Type**: pilih **Free**.
+
+### Langkah 3 — Isi Environment Variables di Render
+Di bagian **Environment Variables**, tambahkan variabel berikut:
+```env
+APP_NAME=BSW Generator
+APP_ENV=production
+APP_DEBUG=false
+APP_KEY=base64:ISI_DARI_FILE_ENV_LOKAL_ANDA
+APP_URL=https://NAMA-SERVICE-ANDA.onrender.com
+
+DB_CONNECTION=pgsql
+DB_URL=TEMPEL_INTERNAL_DATABASE_URL_DARI_LANGKAH_1
+
+SESSION_DRIVER=database
+CACHE_STORE=database
+QUEUE_CONNECTION=sync
+
+GEMINI_API_KEY=ISI_GEMINI_API_KEY_ANDA
+GOOGLE_BLOGGER_CLIENT_ID=ISI_CLIENT_ID_ANDA
+GOOGLE_BLOGGER_CLIENT_SECRET=ISI_CLIENT_SECRET_ANDA
+GOOGLE_BLOGGER_REDIRECT_URI=https://NAMA-SERVICE-ANDA.onrender.com/blogger/callback
+```
+> **Tips `APP_KEY`**: Anda bisa langsung menyalin nilai `APP_KEY=base64:...` dari file `.env` lokal Anda, atau generate baru dengan `php artisan key:generate --show`.
+
+### Langkah 4 — Deploy & Uji Coba
+1. Klik **Deploy Web Service** dan tunggu proses build Docker selesai (~3–5 menit).
+2. Saat container menyala pertama kali, `docker/start.sh` otomatis menjalankan `storage:link`, `migrate --force`, dan `RoleAndUserSeeder` (membuat role `admin` & `user` serta akun admin awal `admin@genautopress.com` / password `password` — segera ganti password setelah login!).
+3. Buka URL `https://NAMA-SERVICE-ANDA.onrender.com`, lalu tambahkan `https://NAMA-SERVICE-ANDA.onrender.com/blogger/callback` ke **Authorized redirect URIs** di Google Cloud Console.
+
+---
+
+## Opsi B: VPS / Dedicated Server (Nginx / Apache / aaPanel)
 
 ---
 
