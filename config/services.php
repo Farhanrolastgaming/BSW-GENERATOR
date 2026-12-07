@@ -56,7 +56,7 @@ return [
     'google_blogger' => [
         'client_id' => env('GOOGLE_BLOGGER_CLIENT_ID'),
         'client_secret' => env('GOOGLE_BLOGGER_CLIENT_SECRET'),
-        'redirect_uri' => env('GOOGLE_BLOGGER_REDIRECT_URI', env('APP_URL', 'http://localhost:8000') . '/blogger/callback'),
+        'redirect_uri' => env('GOOGLE_BLOGGER_REDIRECT_URI') ?: rtrim((string) env('APP_URL', 'http://localhost:8000'), '/') . '/blogger/callback',
     ],
 
     'serper' => [
